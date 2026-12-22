@@ -2,7 +2,7 @@ import http from 'node:http';
 import { createReadStream } from 'node:fs';
 import { pipeline } from 'node:stream';
 import { stat, writeFile, unlink, mkdir } from 'node:fs/promises';
-import { join, resolve, extname, sep } from 'node:path';
+import { join, resolve, relative, extname, sep } from 'node:path';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
@@ -21,7 +21,7 @@ const ADMIN_CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'", // style attributes set by the UI
-  "img-src 'self' data: blob: https://tile.openstreetmap.org", // map tiles in the Embed preview
+  "img-src 'self' data: blob: https:", // the Embed preview shows what a website would: map tiles and images hosted elsewhere
   "media-src 'self' blob:",
   "connect-src 'self'",
   "font-src 'self'",
@@ -389,13 +389,16 @@ export async function createApp(options = {}) {
     }
     const abs = resolve(config.publicDir, rel);
     if (!abs.startsWith(resolve(config.publicDir) + sep)) throw new HttpError(404, 'Not found');
-    const mime = mimeFromExt(extname(abs)) + (/\.(html|css|js)$/.test(abs) ? '; charset=utf-8' : '');
-    if (abs.endsWith('.html')) {
+    const mime = mimeFromExt(extname(abs)) + (/\.(html|css|js)$/i.test(abs) ? '; charset=utf-8' : '');
+    // The policy follows the file that is served, not the spelling of the URL: an encoded
+    // or differently-cased path to the same file (case-insensitive disks) gets the same headers.
+    const page = relative(resolve(config.publicDir), abs).split(sep).join('/').toLowerCase();
+    if (/\.html?$/.test(page)) {
       // Admin pages hold the main API token in the browser: no framing by other
       // sites, and scripts only from this server (no inline or third-party code).
       res.setHeader('X-Frame-Options', 'DENY');
       res.setHeader('Referrer-Policy', 'same-origin');
-      if (ADMIN_PAGES.has(rel)) res.setHeader('Content-Security-Policy', ADMIN_CSP);
+      if (ADMIN_PAGES.has(page)) res.setHeader('Content-Security-Policy', ADMIN_CSP);
       else res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; object-src 'none'; base-uri 'none'");
     }
     await serveFile(req, res, abs, { mime });
@@ -460,7 +463,7 @@ export async function createApp(options = {}) {
     if (!any && !config.corsOrigins.includes(origin)) return false;
     res.setHeader('Access-Control-Allow-Origin', any ? '*' : origin);
     if (!any) res.setHeader('Vary', 'Origin');
-    res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition, Retry-After');
     if (req.method === 'OPTIONS' && req.headers['access-control-request-method']) {
       res.writeHead(204, {
         'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, PATCH, DELETE',

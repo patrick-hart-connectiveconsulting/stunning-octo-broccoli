@@ -51,7 +51,12 @@ const unescapeHtml = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g, (m) => ({ '&amp
  */
 const MAX_QUOTE_DEPTH = 8;
 
-export function renderMarkdown(md, depth = 0) {
+// One argument only: the function is public and may be used as a callback (`texts.map(renderMarkdown)`).
+export function renderMarkdown(md) {
+  return renderBlocks(md, 0);
+}
+
+function renderBlocks(md, depth) {
   const src = escapeHtml(String(md ?? '').replace(/\r\n?/g, '\n'));
   const lines = src.split('\n');
   const out = [];
@@ -66,7 +71,7 @@ export function renderMarkdown(md, depth = 0) {
       out.push(`<pre><code>${code.join('\n')}</code></pre>`);
       continue;
     }
-    const h = /^(#{1,6})\s+(.*)$/.exec(line);
+    const h = /^(#{1,6})\s+([^]*)$/.exec(line); // [^] also matches U+2028 / U+2029, which `.` does not
     if (h) {
       out.push(`<h${h[1].length}>${inline(h[2].replace(/\s+#+\s*$/, ''))}</h${h[1].length}>`);
       i++;
@@ -81,7 +86,7 @@ export function renderMarkdown(md, depth = 0) {
       const quote = [];
       while (i < lines.length && /^&gt;\s?/.test(lines[i])) quote.push(lines[i++].replace(/^&gt;\s?/, ''));
       // Nested quotes recurse; beyond a few levels the rest is shown as text (no stack overflow).
-      const inner = depth < MAX_QUOTE_DEPTH ? renderMarkdown(unescapeHtml(quote.join('\n')), depth + 1) : `<p>${quote.join('<br>')}</p>`;
+      const inner = depth < MAX_QUOTE_DEPTH ? renderBlocks(unescapeHtml(quote.join('\n')), depth + 1) : `<p>${quote.join('<br>')}</p>`;
       out.push(`<blockquote>${inner}</blockquote>`);
       continue;
     }
@@ -102,6 +107,7 @@ export function renderMarkdown(md, depth = 0) {
     }
     const para = [];
     while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|&gt;|\s*([-*+]|\d+[.)])\s+)/.test(lines[i])) para.push(lines[i++]);
+    if (!para.length) para.push(lines[i++]); // no block rule took this line: always move on
     out.push(`<p>${inline(para.join('\n'))}</p>`);
   }
   return out.join('\n');

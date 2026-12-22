@@ -138,6 +138,8 @@ test('a component with a read key gets live drafts without the key in the URL', 
     body: JSON.stringify({ name: 'Preview', scopes: ['read'] }),
   }).then((r) => r.json());
   await page.goto(`${base}/ui/demo.html`);
+  // The live connection of this component: the request that carries the key in a header.
+  const subscribed = page.waitForResponse((r) => /\/demo-blog\/subscribe$/.test(r.url()) && Boolean(r.request().headers().authorization));
   await page.evaluate((k) => {
     const el = document.createElement('stream-list');
     el.id = 'preview';
@@ -149,7 +151,7 @@ test('a component with a read key gets live drafts without the key in the URL', 
     document.body.prepend(el);
   }, key);
   await page.waitForFunction(() => document.querySelector('#preview').shadowRoot?.querySelector('.sui-item'));
-  await new Promise((r) => setTimeout(r, 300));
+  await subscribed; // the draft below must be created after the live feed is open
   await fetch(`${base}/api/streams/demo-blog/items`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },

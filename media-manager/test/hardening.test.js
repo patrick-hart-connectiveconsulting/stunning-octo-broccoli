@@ -137,3 +137,86 @@ test('deeply nested quotes render without a stack overflow', () => {
   assert.equal((html.match(/<blockquote>/g) || []).length, 9);
   assert.ok(!html.includes('<b>'));
 });
+
+// ---- fixes from the review of 0.8.1 ---------------------------------------------
+
+test('another spelling of an admin page address gets the same policy', async () => {
+  const get = (path) => new Promise((resolve, reject) => {
+    http.get({ host: '127.0.0.1', port, path }, (res) => { res.resume(); resolve(res); }).on('error', reject);
+  });
+  for (const path of ['/ui%2F..%2Fstreams.html', '/x%2F..%2Findex.html', '/index.html', '/streams.html/']) {
+    const res = await get(path);
+    if (res.statusCode !== 200) continue; // not served at all is fine too
+    assert.match(res.headers['content-security-policy'], /script-src 'self'(;|$)/, path);
+    assert.equal(res.headers['x-frame-options'], 'DENY', path);
+  }
+  assert.equal((await get('/ui%2F..%2Fstreams.html')).statusCode, 200); // the case this guards is really served
+  // Images hosted elsewhere show in the Embed preview, as they would on a website.
+  assert.match((await get('/streams.html')).headers['content-security-policy'], /img-src [^;]*https:/);
+});
+
+test('Markdown: a line separator in a heading does not hang, and the function works as a callback', () => {
+  for (const sep of ['\u2028', '\u2029']) {
+    const html = renderMarkdown(`# Title${sep}more text\n\nNext`);
+    assert.match(html, /^<h1>Title/);
+    assert.match(html, /<p>Next<\/p>$/);
+  }
+  const out = Array.from({ length: 12 }, () => '> **bold** quote').map(renderMarkdown);
+  assert.equal(out[11], out[0]);
+  assert.match(out[11], /<strong>bold<\/strong>/);
+});
+
+test('generated UIDs work with a short maxLength, and say so when nothing fits', async () => {
+  for (const max of [1, 3, 5, 6]) {
+    const made = await call('/api/streams', { method: 'POST', json: { name: `Tiny${max}`, fields: [{ name: 'title', type: 'string' }, { name: 'slug', type: 'uid', targetField: 'title', maxLength: max }] } });
+    assert.equal(made.status, 201);
+    const first = await call(`/api/streams/tiny${max}/items`, { method: 'POST', json: { data: { title: 'abcdefghijkl' } } });
+    assert.equal(first.status, 201, JSON.stringify(first.data));
+    assert.equal(first.data.data.slug, 'a');
+  }
+  // maxLength 3: "a", then "a-2" … "a-9"; "a-10" does not fit.
+  const slugs = [];
+  for (let i = 0; i < 8; i++) slugs.push((await call('/api/streams/tiny3/items', { method: 'POST', json: { data: { title: 'abcdefghijkl' } } })).data.data.slug);
+  assert.deepEqual(slugs, ['a-2', 'a-3', 'a-4', 'a-5', 'a-6', 'a-7', 'a-8', 'a-9']);
+  const full = await call('/api/streams/tiny3/items', { method: 'POST', json: { data: { title: 'abcdefghijkl' } } });
+  assert.equal(full.status, 400);
+  assert.match(JSON.stringify(full.data.error.details), /no unused value fits in 3 characters/);
+  // maxLength 1 has no room for any suffix.
+  assert.equal((await call('/api/streams/tiny1/items', { method: 'POST', json: { data: { title: 'abc' } } })).status, 400);
+});
+
+test('live feed client: stops on a final error, and joins a line ending split across chunks', async () => {
+  const { openEventStream } = await import('../public/ui/sse.js');
+  let hits = 0;
+  const feed = http.createServer((req, res) => {
+    hits++;
+    if (req.url === '/gone') {
+      if (hits > 1) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      return res.end('retry: 20\n\n'); // closes at once: the client reconnects after 20 ms
+    }
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    res.write('event: created\r');
+    setTimeout(() => res.write('\ndata: {"a":1}\r\n\r\n'), 60);
+  });
+  await new Promise((r) => feed.listen(0, '127.0.0.1', r));
+  const at = `http://127.0.0.1:${feed.address().port}`;
+  try {
+    const errors = [];
+    const gone = openEventStream(`${at}/gone`, { onError: (e) => errors.push(e) });
+    await new Promise((r) => setTimeout(r, 500));
+    gone.close();
+    assert.equal(hits, 2, 'one reconnect, then no more requests after the 404');
+    assert.equal(errors.at(-1).status, 404);
+    assert.equal(errors.at(-1).fatal, true);
+
+    const events = [];
+    const split = openEventStream(`${at}/split`, { onEvent: (type, data) => events.push([type, data]) });
+    await new Promise((r) => setTimeout(r, 400));
+    split.close();
+    assert.deepEqual(events, [['created', '{"a":1}']]);
+  } finally {
+    feed.closeAllConnections();
+    feed.close();
+  }
+});

@@ -303,7 +303,7 @@ export async function createStreamsApi({ store, dataDir, isMaster, bearer, webho
       for (const f of stream.fields) {
         if (f.type !== 'uid' || !f.targetField || !isEmptyValue(data[f.name])) continue;
         const source = data[f.targetField];
-        const base = typeof source === 'string' ? slugify(source).slice(0, f.maxLength - 6).replace(/-+$/, '') : '';
+        const base = typeof source === 'string' ? slugify(source).slice(0, Math.max(1, f.maxLength - 6)).replace(/-+$/, '') : '';
         if (base) {
           data[f.name] = base;
           generated.add(f.name);
@@ -323,11 +323,13 @@ export async function createStreamsApi({ store, dataDir, isMaster, bearer, webho
       if (generated.has(name)) {
         const max = stream.fields.find((f) => f.name === name)?.maxLength ?? 255;
         let candidate = v;
-        for (let n = 2; clash(candidate); n++) {
+        for (let n = 2; candidate !== null && clash(candidate); n++) {
           const suffix = `-${n}`;
-          candidate = `${v.slice(0, max - suffix.length).replace(/-+$/, '')}${suffix}`; // stays within maxLength
+          const stem = max > suffix.length ? v.slice(0, max - suffix.length).replace(/-+$/, '') : '';
+          candidate = stem ? `${stem}${suffix}` : null; // stays within maxLength, or gives up
         }
-        out[name] = candidate;
+        if (candidate === null) errors.push({ path: `${prefix}data.${name}`, message: `no unused value fits in ${max} characters — set one yourself, or raise the field's maxLength` });
+        else out[name] = candidate;
       } else if (clash(v)) {
         errors.push({ path: `${prefix}data.${name}`, message: 'must be unique — another item already uses this value' });
       }

@@ -295,6 +295,10 @@ export async function startPoc({ port = 1340, cmsPort = 1338, dataDir = join(HER
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('The POC website is for local testing only. It does not start when NODE_ENV is "production".');
+    process.exit(1);
+  }
   const options = {};
   for (const arg of process.argv.slice(2)) {
     const m = /^--(port|cms-port)=(\d+)$/.exec(arg);

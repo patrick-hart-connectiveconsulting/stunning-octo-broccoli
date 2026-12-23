@@ -5,6 +5,12 @@
   "description": "A lightweight, dependency-free media library and data streams API (events, posts, products\u2026) inspired by Strapi",
   "type": "module",
   "main": "src/server.js",
+  "files": [
+    "src",
+    "public",
+    "SPEC.md",
+    "UI.md"
+  ],
   "scripts": {
     "start": "node src/server.js",
     "start:local": "node src/server.js --token=dev-token --allow-private-webhooks",

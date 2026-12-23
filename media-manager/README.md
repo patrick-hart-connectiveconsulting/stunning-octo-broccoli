@@ -185,8 +185,8 @@ npm test
 The tests take approximately 3 seconds. Make sure that the last lines show `fail 0`:
 
 ```
-# tests 64
-# pass 64
+# tests 65
+# pass 65
 # fail 0
 ```
 
@@ -554,6 +554,8 @@ The admin pages are at <http://localhost:1338/streams.html>. The API token is `d
 - To use different ports, enter `npm run poc -- --port=4000 --cms-port=4001`.
 
 > **CAUTION:** Use the POC website on your computer only. Its test page can change the data without a login.
+
+The POC website is not a part of the production server. `npm start` does not load it or serve it. `npm pack` leaves it out. It does not start when `NODE_ENV` is `production`. If you copy the full folder to a server, you can delete `poc-site/`.
 
 ### 10.5 Make the code for your website (Embed tab)
 

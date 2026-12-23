@@ -1,0 +1,34 @@
+<!-- title: Halyard: meetups for people who build the web -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="flags" role="img" aria-label="The name Halyard in signal flags">
+        <span class="flag flag-h"></span><span class="flag flag-a"></span><span class="flag flag-l"></span><span class="flag flag-y"></span><span class="flag flag-a"></span><span class="flag flag-r"></span><span class="flag flag-d"></span>
+      </p>
+      <h1>Meet the people who build the web</h1>
+      <p class="lede">Meetups, workshops and one big conference a year, in cities across Europe and online.</p>
+      <p class="actions"><a class="button" href="/events">See all events</a> <a class="text-link" href="/events#suggest">Suggest an event</a></p>
+    </div>
+    <div>
+      <h2 class="small-head">Next event</h2>
+      <stream-next src="{{CMS}}/api/streams/demo-events" link="/events/{slug}" countdown live></stream-next>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block">
+  <div class="block-head"><h2>Coming up</h2><a class="text-link" href="/events">Full calendar</a></div>
+  <stream-list id="coming-up" src="{{CMS}}/api/streams/demo-events" layout="horizontal" sort="data.start:asc" filter="filter[tags][ne]=company" link="/events/{slug}" limit="6" excerpt="90" live></stream-list>
+</section>
+
+<section class="wrap block">
+  <div class="block-head"><h2>From the blog</h2><a class="text-link" href="/blog">All posts</a></div>
+  <stream-cards src="{{CMS}}/api/streams/demo-blog" limit="3" columns="3" link="/blog/{slug}" live></stream-cards>
+</section>
+
+<section class="band">
+  <div class="wrap block">
+    <h2>What members say</h2>
+    <stream-carousel src="{{CMS}}/api/streams/demo-testimonials" per-view="2" autoplay="7000" compact></stream-carousel>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23fff' d='M0 0h16v32H0z'/><path fill='%23d1332e' d='M16 0h16v32H16z'/></svg>">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="alternate" type="application/rss+xml" title="Halyard blog" href="{{CMS}}/api/streams/demo-blog/feed.rss?link={{SITE}}/blog/{slug}&amp;site={{SITE}}">
+  <!-- The component library, loaded from Media Manager -->
+  <script type="module" src="{{CMS}}/ui/streams-ui.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <stream-banner src="{{CMS}}/api/streams/demo-announcements" live dismissible rotate="7000"></stream-banner>
+  <header class="site-head">
+    <a class="brand" href="/"><span class="flag flag-h" aria-hidden="true"></span>Halyard</a>
+    <nav aria-label="Main">
+      <a href="/events">Events</a>
+      <a href="/blog">Blog</a>
+      <a href="/about">About</a>
+      <a href="/test">Test page</a>
+    </nav>
+  </header>
+  <main id="main">
+{{CONTENT}}
+  </main>
+  <footer class="site-foot">
+    <p>Halyard is a made-up community, for trying out Media Manager. Its content comes from <a href="{{CMS}}/streams.html">the admin pages</a>.</p>
+    <p><a href="{{CMS}}/api/streams/demo-events/feed.ics?link={{SITE}}/events/{slug}">Calendar feed</a> <a href="{{CMS}}/api/streams/demo-blog/feed.rss?link={{SITE}}/blog/{slug}&amp;site={{SITE}}">RSS</a> <a href="/preview">Draft preview</a></p>
+  </footer>
+</body>
+</html>

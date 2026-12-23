@@ -1,0 +1,42 @@
+<!-- title: About - Halyard -->
+<section class="wrap page-head">
+  <h1>About Halyard</h1>
+  <p class="lede">Three people, three cities and a lot of borrowed projectors.</p>
+</section>
+<section class="wrap block">
+  <h2>The team</h2>
+  <!-- Our own markup, filled in by the component -->
+  <stream-cards class="team" src="{{CMS}}/api/streams/demo-team" sort="data.order:asc" unstyled>
+    <template>
+      <div class="person">
+        <img data-src="photo" data-if="photo">
+        <span class="person-blank" data-unless="photo" aria-hidden="true"></span>
+        <h3 data-field="name"></h3>
+        <p class="role" data-field="jobTitle"></p>
+        <div data-html="bio"></div>
+      </div>
+    </template>
+  </stream-cards>
+</section>
+<section class="wrap block">
+  <h2>Our places</h2>
+  <stream-map src="{{CMS}}/api/streams/demo-locations" height="360"></stream-map>
+</section>
+<section class="wrap block">
+  <h2>What we wrote, and when</h2>
+  <stream-timeline src="{{CMS}}/api/streams/demo-blog" group="month" link="/blog/{slug}" limit="8" compact></stream-timeline>
+</section>
+<section class="wrap block">
+  <h2>Photos</h2>
+  <stream-gallery src="{{CMS}}/api/streams/demo-blog" captions></stream-gallery>
+</section>
+<section class="band">
+  <div class="wrap block narrow">
+    <h2>Questions</h2>
+    <stream-list class="faq" src="{{CMS}}/api/streams/demo-faq" sort="data.order:asc" jsonld unstyled>
+      <template>
+        <details><summary data-field="question"></summary><div data-html="answer"></div></details>
+      </template>
+    </stream-list>
+  </div>
+</section>

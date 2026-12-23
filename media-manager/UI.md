@@ -8,7 +8,7 @@ Web components that show Media Manager streams on any website as formatted HTML:
 - **Live:** add `live` and the component updates when the stream changes.
 - **Accessible:** semantic HTML, keyboard support, and `prefers-reduced-motion` is respected.
 
-To see every component working, start the server, run `npm run seed:demo`, and open **`/ui/demo.html`**. To make the code for one of your streams without writing it by hand, open the stream in the admin page and use the **Embed** tab.
+To see the components on a complete website, run `npm run poc` (README §10.4). To see every component working, start the server, run `npm run seed:demo`, and open **`/ui/demo.html`**. To make the code for one of your streams without writing it by hand, open the stream in the admin page and use the **Embed** tab.
 
 ---
 
@@ -75,7 +75,7 @@ To see every component working, start the server, run `npm run seed:demo`, and o
 | `stream-list` | `layout="horizontal"` | A scrolling row |
 | | `compact` | Hide images |
 | | `divided` | Lines between items |
-| `stream-cards` | `columns="3"` | A fixed number of columns. Default: as many as fit (`--sui-card-min`). |
+| `stream-cards` | `columns="3"` | The number of columns; narrow screens get fewer, so that cards stay at least 180px wide. Default: as many as fit (`--sui-card-min`). |
 | | `compact` | Hide images |
 | `stream-carousel` | `per-view="2"` | Slides visible at once |
 | | `autoplay="5000"` | Advance every N ms. Pauses on hover or focus; off when the visitor prefers reduced motion. |
@@ -252,7 +252,7 @@ document.querySelector('stream-calendar').addEventListener('stream-select', (e) 
   - The map uses the bundled **Leaflet 1.9.4** (BSD-2-Clause, `ui/vendor/leaflet/`) and **OpenStreetMap** tiles.
   - For a busy public site, review the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/), or set `tiles` to a commercial provider.
   - If the map library can't load (offline, or blocked by a Content-Security-Policy), the component lists the places with OpenStreetMap links instead.
-- **Content-Security-Policy:** your site must allow `script-src` and `connect-src` for the Media Manager origin, and `img-src` for it and for the tile server.
+- **Content-Security-Policy:** your site must allow `script-src`, `style-src` and `connect-src` for the Media Manager origin, `style-src 'unsafe-inline'`, and `img-src` for that origin, `data:` and the tile server. `poc-site/server.js` has a working policy.
 - **Drafts** are never shown unless you give a `key` with the `read` scope. Use that only on private preview pages.
 - **Browser support:** current Chrome, Edge, Firefox and Safari (custom elements, shadow DOM, `<dialog>`).
 - **Server-side rendering:** the components render in the browser. For pages that search engines must index without JavaScript, add `jsonld`, or render the content on your server from the API (or the RSS / JSON Feed formats).

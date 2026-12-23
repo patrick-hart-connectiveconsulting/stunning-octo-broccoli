@@ -1,0 +1,32 @@
+<!-- title: Events - Halyard -->
+<section class="wrap page-head">
+  <h1>Events</h1>
+  <p class="lede">Pick a day, or <a href="{{CMS}}/api/streams/demo-events/feed.ics?link={{SITE}}/events/{slug}">add the whole calendar</a> to Google, Outlook or Apple Calendar.</p>
+</section>
+<section class="wrap block">
+  <stream-calendar src="{{CMS}}/api/streams/demo-events" color-field="tags" link="/events/{slug}" live></stream-calendar>
+</section>
+<section class="wrap block">
+  <h2>Where we meet</h2>
+  <stream-map src="{{CMS}}/api/streams/demo-events" height="440" link="/events/{slug}" live></stream-map>
+</section>
+<section class="wrap block">
+  <h2>Find an event</h2>
+  <stream-filter for="event-table" field="tags"></stream-filter>
+  <stream-table id="event-table" src="{{CMS}}/api/streams/demo-events" columns="title,start,venue,tags" headers="Event,When,Where,Tags" sort="data.start:asc" link="/events/{slug}" searchable live></stream-table>
+</section>
+<section class="band" id="suggest">
+  <div class="wrap block narrow">
+    <h2>Suggest an event</h2>
+    <p>We read every suggestion before it goes on the calendar.</p>
+    <form class="form" id="suggest-form">
+      <label>Event name <input name="title" required maxlength="200"></label>
+      <label>Starts <input name="start" type="datetime-local" required></label>
+      <label>Venue <input name="venue" maxlength="200"></label>
+      <label>What is it about? <textarea name="description" rows="4"></textarea></label>
+      <button class="button" type="submit">Send suggestion</button>
+      <p class="form-note" role="status"></p>
+    </form>
+  </div>
+</section>
+<script type="module" src="/assets/suggest.js"></script>

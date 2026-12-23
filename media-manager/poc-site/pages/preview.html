@@ -1,0 +1,13 @@
+<!-- title: Draft preview - Halyard -->
+<section class="wrap page-head">
+  <h1>Draft preview</h1>
+  <p class="lede">Posts that visitors cannot see yet. This page uses a read-only API key for the blog, so on a real site it would sit behind a login.</p>
+</section>
+<section class="wrap block">
+  <h2>Drafts</h2>
+  <stream-list id="drafts" src="{{CMS}}/api/streams/demo-blog" key="{{PREVIEW_KEY}}" filter="status=draft" link="/preview/{id}" empty-text="No drafts. Save one in the admin pages, or use the test page." divided live></stream-list>
+</section>
+<section class="wrap block">
+  <h2>Scheduled</h2>
+  <stream-list id="scheduled" src="{{CMS}}/api/streams/demo-blog" key="{{PREVIEW_KEY}}" filter="status=scheduled" link="/preview/{id}" empty-text="Nothing is scheduled." divided live></stream-list>
+</section>

@@ -185,8 +185,8 @@ npm test
 The tests take approximately 3 seconds. Make sure that the last lines show `fail 0`:
 
 ```
-# tests 64
-# pass 64
+# tests 65
+# pass 65
 # fail 0
 ```
 
@@ -529,7 +529,35 @@ A website on a different address can use the components only if the server allow
 
 If the server does not allow the website, the component shows a red message. The message gives the `--cors=` value to use.
 
-### 10.4 Make the code for your website (Embed tab)
+### 10.4 Test with the POC website
+
+The POC website is a small, complete website. It uses Media Manager in the same way as a real website. It also has a test page. One command starts the website and Media Manager together.
+
+1. Stop the server if it operates (step 3.4). The POC website starts its own server.
+2. Enter this command:
+
+   ```bash
+   npm run poc
+   ```
+
+3. Wait until the terminal shows the addresses. The first start makes the demo content.
+4. Open <http://localhost:1340/test>.
+5. Click **Run the checks**. Wait approximately 30 seconds. Make sure that all checks show **Passed**. Two checks need an internet connection.
+6. Use the buttons in **Make something happen**. For example, click **Publish a post**. The post shows in the list immediately.
+7. Do the steps in **Look at these yourself**. Mark each step. Click **Copy results** to share the results.
+8. To stop, push **Ctrl+C** in the terminal.
+
+The admin pages are at <http://localhost:1338/streams.html>. The API token is `dev-token`.
+
+- The POC website keeps its data in the `data-poc/` folder. It does not use your `data/` folder.
+- To start again with new demo content and new dates, enter `npm run poc -- --reset`. This deletes the `data-poc/` folder.
+- To use different ports, enter `npm run poc -- --port=4000 --cms-port=4001`.
+
+> **CAUTION:** Use the POC website on your computer only. Its test page can change the data without a login.
+
+The POC website is not a part of the production server. `npm start` does not load it or serve it. `npm pack` leaves it out. It does not start when `NODE_ENV` is `production`. If you copy the full folder to a server, you can delete `poc-site/`.
+
+### 10.5 Make the code for your website (Embed tab)
 
 1. Open <http://localhost:1338/streams.html>.
 2. Click a stream, for example **Demo events**.
@@ -541,7 +569,7 @@ If the server does not allow the website, the component shows a red message. The
 
 > **NOTE:** The preview shows only published items, as a visitor sees them.
 
-### 10.5 Do the browser tests (optional)
+### 10.6 Do the browser tests (optional)
 
 The browser tests examine all components in Chromium. They need Playwright, which is not part of Media Manager.
 
@@ -558,7 +586,7 @@ The browser tests examine all components in Chromium. They need Playwright, whic
    npm run test:browser
    ```
 
-3. Make sure that the last lines show `pass 16` and `fail 0`.
+3. Make sure that the last lines show `pass 21` and `fail 0`.
 
 The tests start their own server with a temporary data folder. They do not use your data.
 
@@ -629,7 +657,7 @@ PORT=4100 HOST=127.0.0.1 MEDIA_API_TOKEN=dev-token MEDIA_DATA_DIR=/tmp/mm-data M
 | **Send test** shows `Blocked: localhost is a private or reserved network address` | The server does not send webhooks to private network addresses. | For local tests, start the server with `npm run start:local`, or add `--allow-private-webhooks`. |
 | A webhook receiver rejects the signature after an update to version 0.8 | Version 0.8 signs the timestamp and the body together. | Change the check in the receiver. See the example on the **API** tab, or SPEC.md §8. |
 | A component shows `Cannot load from http://localhost:1338` | The server does not allow the website, or the server does not operate. | Start the server with the `--cors=` value from the message (section 10.3). |
-| `npm run test:browser` shows `Playwright is not installed` | Playwright is not installed. | Do step 10.5, step 1. |
+| `npm run test:browser` shows `Playwright is not installed` | Playwright is not installed. | Do step 10.6, step 1. |
 | A website on a different address gets `blocked by CORS policy` in the browser console | The server does not allow that website. | Start the server with the address of the website: `npm start -- --token=dev-token --cors=http://localhost:5173`. |
 | PowerShell shows `The term 'MEDIA_API_TOKEN=dev-token' is not recognized`, or Command Prompt shows `'MEDIA_API_TOKEN' is not recognized as an internal or external command` | The `NAME=value command` form operates in `bash` and `zsh` only. | Use `npm run start:local` (step 3.1). Or use the command for your terminal from the table in step 3.1. |
 | The terminal shows `Could not read package.json` | The terminal is not in the `media-manager` folder. | Go to the folder: `cd stunning-octo-broccoli/media-manager`. Then enter the command again. |
@@ -669,8 +697,10 @@ media-manager/
 │   └── ui/              The component library (streams-ui.js), the demo page and Leaflet
 ├── scripts/
 │   └── seed-demo.js     Makes the demo streams (npm run seed:demo)
+├── poc-site/            A small website to test with (npm run poc)
 ├── UI.md                The reference for the components
 ├── test/                The automated tests (node:test)
 │   └── browser/         The optional browser tests (npm run test:browser)
+├── data-poc/            The data of the POC website. Git ignores it.
 └── data/                Your local data. The server makes this folder. Git ignores it.
 ```

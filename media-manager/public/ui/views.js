@@ -32,7 +32,9 @@ export class StreamCards extends StreamElement {
   static defaultLimit = 12;
   static extraAttributes = ['columns', 'compact'];
   static css = `
-.sui-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--_gap); grid-template-columns: repeat(var(--_cols, auto-fill), minmax(min(100%, var(--sui-card-min, 240px)), 1fr)); }
+.sui-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--_gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sui-card-min, 240px)), 1fr)); }
+/* columns="N": N columns, or fewer where a card would get narrower than 180px */
+.sui-cards--fixed { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(180px, calc((100% - (var(--_cols) - 1) * var(--_gap)) / var(--_cols) - .1px))), 1fr)); }
 .sui-cards > li { display: flex; }
 .sui-cards .sui-item { flex: 1; background: var(--_surface); border: 1px solid var(--_border); border-radius: var(--_radius); box-shadow: var(--_shadow); overflow: hidden; gap: 0; }
 .sui-cards .sui-image { border-radius: 0; }
@@ -42,7 +44,7 @@ export class StreamCards extends StreamElement {
 
   renderView(items) {
     const cols = parseInt(this.getAttribute('columns'), 10);
-    return h('ul', { class: 'sui-cards', part: 'grid', style: cols > 0 ? `--_cols: ${cols}` : null },
+    return h('ul', { class: cols > 0 ? 'sui-cards sui-cards--fixed' : 'sui-cards', part: 'grid', style: cols > 0 ? `--_cols: ${cols}` : null },
       items.map((item) => h('li', { part: 'card' }, this.renderOne(item, 'card'))));
   }
 }

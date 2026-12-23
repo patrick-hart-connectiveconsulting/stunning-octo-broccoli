@@ -220,3 +220,17 @@ test('live feed client: stops on a final error, and joins a line ending split ac
     feed.close();
   }
 });
+
+test('the POC website stays out of production', async () => {
+  const { execFile } = await import('node:child_process');
+  const { readFile, readdir } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const refused = await new Promise((r) => execFile(process.execPath, [join(root, 'poc-site', 'server.js')], { env: { ...process.env, NODE_ENV: 'production' }, timeout: 10000 }, (err, out, stderr) => r({ code: err?.code, stderr })));
+  assert.equal(refused.code, 1);
+  assert.match(refused.stderr, /local testing only/);
+  for (const name of await readdir(join(root, 'src'))) assert.doesNotMatch(await readFile(join(root, 'src', name), 'utf8'), /poc-site/, name);
+  for (const path of ['/poc-site/server.js', '/..%2Fpoc-site%2Fserver.js']) assert.equal((await fetch(base + path)).status, 404, path);
+  const { files } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+  assert.ok(files.length && !files.some((f) => /poc|test|^\.$|^\*/.test(f)));
+});

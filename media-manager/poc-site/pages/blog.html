@@ -1,0 +1,9 @@
+<!-- title: Blog - Halyard -->
+<section class="wrap page-head">
+  <h1>Blog</h1>
+  <p class="lede">Notes from our events and the people who run them.</p>
+</section>
+<section class="wrap block">
+  <stream-filter for="posts" field="tags" all-label="Everything"></stream-filter>
+  <stream-list id="posts" src="{{CMS}}/api/streams/demo-blog" limit="4" more="Show more posts" link="/blog/{slug}" divided live></stream-list>
+</section>

@@ -1,6 +1,6 @@
 # Media Manager: Specification
 
-**Version:** 0.8.2 (draft) · **Status:** implemented, as described below · **Runtime:** Node.js ≥ 20, no dependencies
+**Version:** 0.8.3 (draft) · **Status:** implemented, as described below · **Runtime:** Node.js ≥ 20, no dependencies
 
 Media Manager is a lightweight, self-hosted alternative to a headless CMS, modeled on Strapi. It has two modules:
 
@@ -9,6 +9,8 @@ Media Manager is a lightweight, self-hosted alternative to a headless CMS, model
 
 Both modules share one server, one admin UI, one API token and one data directory.
 
+> **New in 0.8.3:** a small website to try everything on (`npm run poc`, README §10.4). `<stream-cards columns="N">` now uses fewer columns on narrow screens.
+>
 > **New in 0.8.2 (review fixes):** the admin page policy follows the file that is served, however the address is spelled. Generated `uid` values work with a short `maxLength`. The header-based live feed client stops on a `4xx` answer and waits longer between retries. A line separator character in a Markdown heading no longer hangs the page.
 >
 > **New in 0.8.1 (hardening):** the admin pages send a strict Content-Security-Policy and can't be framed. The admin page and components send tokens and keys in a header on the live feed, never in the URL. Anonymous readers no longer see `publishAt` / `unpublishAt` / `scheduleError`. Oversized bodies get a proper `413` response.
